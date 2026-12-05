@@ -1,6 +1,6 @@
 # بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.0.1
 
-<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates" width="320">
+<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
 <img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
 
@@ -81,6 +81,12 @@ event_delete_after: "00:00:05"
 - يمكنك اختيار Clock01–Clock16 والثواني واللغة والثيم ونمط الساعة من محرر البطاقة المرئي حيثما توفر.
 - أيقونة تقويم المواعيد تعرض مواعيد الشهر دون فقدان الشهر المفتوح أو اليوم المحدد.
 - تتبع الساعة وجدولة المواعيد المنطقة الزمنية المضبوطة في Home Assistant.
+
+### التحويل بين التاريخين
+
+انقر أحد مربعي التاريخ مرتين لفتح **التحويل بين التاريخين**. أدخل التاريخ الميلادي واضغط **ميلادي ⇐ هجري**، أو أدخل تاريخ أم القرى واضغط **هجري ⇐ ميلادي**. تظهر النتيجة بالتاريخين. اضغط عنوان المحول لطيه أو فتحه، وعلامة **×** لإغلاق تبويب المحول.
+
+<img src="docs/converter-ar.png" alt="نافذة التحويل بين التاريخ الميلادي وتاريخ أم القرى" width="320">
 
 ## 5. تركيب المواعيد الخاصة ووجهات التذكير
 
