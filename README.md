@@ -1,6 +1,6 @@
 # Umm al-Qura Date Card for Home Assistant — 1.0.1
 
-<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates" width="320">
+<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
 <img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
 
@@ -81,6 +81,12 @@ The clock and calendars work without the companion integration. Appointments and
 - Choose Clock01–Clock16, seconds, language, theme, and clock style from the visual card editor where available.
 - The appointment-calendar icon opens your monthly appointments without losing the open month or selected day.
 - Clock and appointment scheduling use Home Assistant's configured timezone.
+
+### Date converter
+
+Double-click either date box to open **Date Converter**. Enter a Gregorian date and select **Greg ⇒ Hijri**, or enter an Umm al-Qura date and select **Hijri ⇒ Greg**. The result shows both dates. Select the converter title to collapse or expand it; **×** closes the converter tab.
+
+<img src="docs/converter-en.png" alt="Date converter window showing Gregorian and Umm al-Qura dates" width="320">
 
 ## 5. Install private appointments and reminder destinations
 
