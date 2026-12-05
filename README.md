@@ -53,6 +53,8 @@ event_delete_after: "00:00:05"
 
 ### Upgrading from the two-repository installation
 
+If this repository is already installed in HACS as **Dashboard**, remove its old HACS entry and add the same repository URL again as **Integration**. Changing the download category is required; updating the old Dashboard entry alone cannot install Python integration files.
+
 Keep `/config/.storage/umalqura_events`, your existing `umalqura_appointmants.yaml`, destination IDs and dashboard settings. The combined package uses the same integration domain and appointment storage; it does not import or recreate appointments. Do not run updates from the older `umalqura-events` HACS repository after switching, because both install to the same folder. Remove only its HACS download/management entry **before** downloading the combined package, with a backup; do not delete appointment storage or reminder YAML. Remove the old manually-added card resource, reload the browser, and update old clock-image URLs to `/umalqura_static/clock/clockNN.png`. Legacy `umalqura_events:` YAML setup remains supported and automatically loads the bundled card after restart, so existing YAML users need not add a second instance.
 
 ## 4. Use the clock and calendars
