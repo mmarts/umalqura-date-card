@@ -1,6 +1,8 @@
 # Umm al-Qura Date Card for Home Assistant — 1.0.1
 
-![Main UmmAlQura calendar](docs/umalqura-calendar.png)
+<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates" width="320">
+
+<img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
 
 English guide | [Arabic guide](README-AR.md)
 
@@ -115,7 +117,7 @@ This integration is configured through YAML; do not look for an **Add integratio
 
 Example adding window with fictional details. Choose the date, time, description and notification options, then select **Save**.
 
-![Adding an appointment](docs/add-appointment-en.png)
+<img src="docs/add-appointment-en.png" alt="Adding an appointment" width="320">
 
 On a desktop, double-click a day. On a phone, select the day and use **Add appointment**. Enter the description and time, select a notification destination, and set the lead time. Reminder and lead-time fields remain visible.
 
@@ -140,7 +142,7 @@ Open **Appointment details** on the card to see your saved appointments. Each ro
 
 These are fictional examples, not personal appointments. Daily rows list only the active weekdays.
 
-![Example appointment list](docs/appointment-list-en.png)
+<img src="docs/appointment-list-en.png" alt="Example appointment list" width="320">
 
 ## 7. Print appointments and save PDF
 
