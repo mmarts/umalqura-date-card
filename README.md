@@ -1,6 +1,6 @@
 # Umm al-Qura Date Card for Home Assistant — 1.0.1
 
-![Umm al-Qura clock faces](docs/clock-faces.png)
+![Main UmmAlQura calendar](docs/umalqura-calendar.png)
 
 English guide | [Arabic guide](README-AR.md)
 
