@@ -111,6 +111,12 @@ This integration is configured through YAML; do not look for an **Add integratio
 
 ## 6. Create appointments and reminders
 
+### Add an appointment
+
+Example adding window with fictional details. Choose the date, time, description and notification options, then select **Save**.
+
+![Adding an appointment](docs/add-appointment-en.png)
+
 On a desktop, double-click a day. On a phone, select the day and use **Add appointment**. Enter the description and time, select a notification destination, and set the lead time. Reminder and lead-time fields remain visible.
 
 Recurrence options:
@@ -127,6 +133,14 @@ A lead time of `01:00` means one hour before the appointment; `00:00` means at t
 **Counter** set to `0` means unlimited recurrence with an increasing counter. A positive value counts down until the record is removed. **Delete after event** controls expiry; changing that card setting applies to an existing appointment when that appointment is saved again.
 
 Reminders run in Home Assistant while browsers are closed. `Sent` means Home Assistant accepted the action, not guaranteed device delivery. A failed destination does not block other destinations, and failed or uncertain sends are not automatically retried.
+
+### Appointment list
+
+Open **Appointment details** on the card to see your saved appointments. Each row shows the date, time, description, notification device, first reminder time and status. The pencil edits an appointment; the × removes it with confirmation.
+
+These are fictional examples, not personal appointments. Daily rows list only the active weekdays.
+
+![Example appointment list](docs/appointment-list-en.png)
 
 ## 7. Print appointments and save PDF
 
