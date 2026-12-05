@@ -1,5 +1,9 @@
 # بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.0.1
 
+<img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates" width="320">
+
+<img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
+
 [English guide](README-EN.md) | الدليل العربي
 
 ## 1. محتويات الحزمة
@@ -113,7 +117,7 @@ my_phone:
 
 مثال لنافذة إضافة موعد ببيانات توضيحية. اختر التاريخ والوقت والوصف وخيارات الإشعار ثم اضغط **حفظ**.
 
-![نافذة إضافة موعد](docs/add-appointment-ar.png)
+<img src="docs/add-appointment-ar.png" alt="نافذة إضافة موعد" width="320">
 
 على الكمبيوتر انقر اليوم مرتين؛ على الهاتف اختر اليوم ثم **إضافة موعد**. اكتب الوصف والوقت واختر وجهة الإشعار ومدة التذكير قبل الموعد. تبقى حقول التذكير والمدة ظاهرة.
 
@@ -138,7 +142,7 @@ my_phone:
 
 هذه بيانات توضيحية وليست مواعيد شخصية. تعرض المواعيد اليومية الأيام الفعالة فقط.
 
-![مثال لقائمة المواعيد](docs/appointment-list-ar.png)
+<img src="docs/appointment-list-ar.png" alt="مثال لقائمة المواعيد" width="320">
 
 ## 7. طباعة المواعيد وحفظ PDF
 
