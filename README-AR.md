@@ -2,6 +2,8 @@
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
+<img src="docs/two-calendars-analog-en.png" alt="Gregorian and Umm al-Qura dates with analog clock" width="320">
+
 <img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
 
 [English guide](README.md) | الدليل العربي
