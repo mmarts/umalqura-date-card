@@ -1,0 +1,266 @@
+# Copy to /config/umalqura_appointmants.yaml (NOT inside www/).
+# Replace every YOUR_* destination with your actual Home Assistant action/entity.
+# These are examples, not automatically detected devices. Test actions before use.
+# Keep the profile IDs stable: saved events refer to them.
+# Assign each profile to HA user IDs, e.g. users: ["USER_ID_FROM_HA"].
+# Empty/missing users means nobody can select or receive this destination.
+# Copy a profile with a new ID for another user's phone; never mix private phones.
+# To reach several devices with one appointment (phone + both speakers), use a
+# profile with an `actions:` list instead of a single `service:` — see phone_and_alexa.
+mobile_message:
+  users: []
+  label: "Android message / رسالة أندرويد"
+  kind: phone_message
+  service: notify.mobile_app_YOUR_PHONE
+  data:
+    title: "{title}"
+    message: "{message}"
+mobile_ring:
+  users: []
+  label: "Android sound / صوت أندرويد"
+  kind: phone_ring
+  service: notify.mobile_app_YOUR_PHONE
+  data:
+    title: "{title}"
+    message: "{message}"
+    data:
+      # Android Companion App: allow this notification channel on the phone.
+      channel: alarm_stream
+      priority: high
+      ttl: 0
+      media_stream: alarm_stream_max
+      timeout: 30
+android_speech:
+  users: []
+  label: "Android spoken reminder / تذكير منطوق أندرويد"
+  kind: phone_speech
+  service: notify.mobile_app_YOUR_PHONE
+  data:
+    message: TTS
+    data:
+      tts_text: "{message}"
+      media_stream: alarm_stream
+      priority: high
+      ttl: 0
+iphone_message:
+  users: []
+  label: "iPhone message / رسالة آيفون"
+  kind: phone_message
+  service: notify.mobile_app_YOUR_IPHONE
+  data:
+    title: "{title}"
+    message: "{message}"
+iphone_sound:
+  users: []
+  label: "iPhone critical sound / صوت آيفون حرج"
+  kind: phone_ring
+  service: notify.mobile_app_YOUR_IPHONE
+  data:
+    title: "{title}"
+    message: "{message}"
+    data:
+      push:
+        sound:
+          name: default
+          critical: 1
+          volume: 1.0
+alexa:
+  users: []
+  label: "Alexa announcement, all speakers / إعلان أليكسا، كل السماعات"
+  kind: alexa
+  # Requires a working Alexa integration exposing this action.
+  # List every speaker here: all listed speakers announce the same reminder.
+  service: notify.alexa_media
+  data:
+    target:
+      - media_player.YOUR_ECHO
+      - media_player.YOUR_SECOND_ECHO
+    message: "{message}"
+    data:
+      type: announce
+alexa_speaker_1:
+  users: []
+  label: "Alexa speaker 1 / أليكسا سماعة 1"
+  kind: alexa
+  service: notify.alexa_media
+  data:
+    target:
+      - media_player.YOUR_ECHO
+    message: "{message}"
+    data:
+      type: announce
+alexa_speaker_2:
+  users: []
+  label: "Alexa speaker 2 / أليكسا سماعة 2"
+  kind: alexa
+  service: notify.alexa_media
+  data:
+    target:
+      - media_player.YOUR_SECOND_ECHO
+    message: "{message}"
+    data:
+      type: announce
+phone_and_alexa:
+  users: []
+  label: "Phone + Alexa / رسالة أندرويد وإعلان أليكسا"
+  kind: phone_message
+  # One appointment, several devices: every action below runs in order.
+  actions:
+    - service: notify.mobile_app_YOUR_PHONE
+      data:
+        title: "{title}"
+        message: "{message}"
+    - service: notify.alexa_media
+      data:
+        target:
+          - media_player.YOUR_ECHO
+          - media_player.YOUR_SECOND_ECHO
+        message: "{message}"
+        data:
+          type: announce
+phone_ring_and_alexa:
+  users: []
+  label: "Phone sound + Alexa / صوت أندرويد وإعلان أليكسا"
+  kind: phone_ring
+  # Ringing phone plus an announcement on every speaker listed below.
+  actions:
+    - service: notify.mobile_app_YOUR_PHONE
+      data:
+        title: "{title}"
+        message: "{message}"
+        data:
+          channel: alarm_stream
+          priority: high
+          ttl: 0
+          media_stream: alarm_stream_max
+          timeout: 30
+    - service: notify.alexa_media
+      data:
+        target:
+          - media_player.YOUR_ECHO
+          - media_player.YOUR_SECOND_ECHO
+        message: "{message}"
+        data:
+          type: announce
+telegram:
+  users: []
+  label: "Telegram message / رسالة تيليجرام"
+  kind: telegram
+  service: telegram_bot.send_message
+  data:
+    # Select one configured/allowlisted Telegram chat notification entity.
+    entity_id: notify.YOUR_TELEGRAM_CHAT
+    message: "{message}"
+    parse_mode: plain_text
+email:
+  users: []
+  label: "Email / بريد إلكتروني"
+  kind: email
+  # Replace with the action exposed by your configured SMTP integration.
+  service: notify.YOUR_EMAIL_ACTION
+  data:
+    title: "{title}"
+    message: "{message}"
+whatsapp:
+  users: []
+  label: "WhatsApp message / رسالة واتساب"
+  kind: whatsapp
+  # Create this script in HA using your configured WhatsApp integration/action.
+  # The script must accept title and message fields. This is NOT a built-in service.
+  service: script.umalqura_whatsapp
+  data:
+    title: "{title}"
+    message: "{message}"
+lg_tv:
+  users: []
+  label: "LG TV message / رسالة تلفزيون LG"
+  kind: tv
+  # Example based on your TV name: confirm the exact notify action in HA.
+  # Use the notify action, NOT the media_player entity. TV must be on.
+  service: notify.lg_webos_tv_nano90vna
+  data:
+    message: "{message}"
+
+# ---------- Two-user example: each user gets their own phone destinations ----------
+# Replace USER_ID_A / USER_ID_B with each user's Home Assistant ID
+# (Settings -> People -> Users, with Advanced Mode enabled).
+# Replace PHONE_A / PHONE_B with each phone's own notify action
+# (Developer tools -> Actions). Until users are assigned, these stay hidden.
+user_a_message:
+  users: []
+  label: "My message / رسالتي"
+  kind: phone_message
+  service: notify.mobile_app_PHONE_A
+  data:
+    title: "{title}"
+    message: "{message}"
+user_a_ring:
+  users: []
+  label: "My sound / صوتي"
+  kind: phone_ring
+  service: notify.mobile_app_PHONE_A
+  data:
+    title: "{title}"
+    message: "{message}"
+    data:
+      channel: alarm_stream
+      priority: high
+      ttl: 0
+      media_stream: alarm_stream_max
+      timeout: 30
+user_a_speech:
+  users: []
+  label: "My spoken reminder / تذكيري المنطوق"
+  kind: phone_speech
+  service: notify.mobile_app_PHONE_A
+  data:
+    message: TTS
+    data:
+      tts_text: "{message}"
+      media_stream: alarm_stream
+      priority: high
+      ttl: 0
+user_b_message:
+  users: []
+  label: "My message / رسالتي"
+  kind: phone_message
+  service: notify.mobile_app_PHONE_B
+  data:
+    title: "{title}"
+    message: "{message}"
+user_b_ring:
+  users: []
+  label: "My sound / صوتي"
+  kind: phone_ring
+  service: notify.mobile_app_PHONE_B
+  data:
+    title: "{title}"
+    message: "{message}"
+    data:
+      channel: alarm_stream
+      priority: high
+      ttl: 0
+      media_stream: alarm_stream_max
+      timeout: 30
+user_b_speech:
+  users: []
+  label: "My spoken reminder / تذكيري المنطوق"
+  kind: phone_speech
+  service: notify.mobile_app_PHONE_B
+  data:
+    message: TTS
+    data:
+      tts_text: "{message}"
+      media_stream: alarm_stream
+      priority: high
+      ttl: 0
+# ---------- Shared destination: assign explicit users before use ----------
+# List each authorized HA user ID, even for shared TVs. Empty users stays unavailable.
+shared_tv:
+  users: []
+  label: "Family TV / تلفزيون العائلة"
+  kind: tv
+  service: notify.lg_webos_tv_nano90vna
+  data:
+    message: "{message}"
+

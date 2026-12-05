@@ -1,0 +1,14 @@
+{
+  "title": "UmmAlQura Calendar",
+  "config": {
+    "step": {
+      "user": {
+        "title": "UmmAlQura Calendar",
+        "description": "Activate the bundled calendar card and private appointments. Notification destinations are configured separately in YAML."
+      }
+    },
+    "abort": {
+      "already_configured": "UmmAlQura Calendar is already configured."
+    }
+  }
+}

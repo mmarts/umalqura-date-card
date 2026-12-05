@@ -1,0 +1,188 @@
+# Merge via script: !include ... (see README-AR.md). This is a scripts mapping.
+lg_tv_msg_browser:
+  alias: "أم القرى — رسالة LG مؤقتة"
+  description: "تشغيل التلفزيون إن كان مقفلًا، عرض الموعد بتاريخه ووقته، ثم الإقفال أو إعادة المصدر السابق"
+  mode: single
+  max_exceeded: warning
+  fields:
+    mac:
+      description: "عنوان MAC للشبكة المستخدمة في التلفزيون؛ يلزم تفعيل Wake-on-LAN في Home Assistant"
+      default: ""
+      selector:
+        text:
+    title:
+      selector:
+        text:
+    message:
+      selector:
+        text:
+          multiline: true
+    date:
+      selector:
+        text:
+    time:
+      selector:
+        text:
+    seconds:
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 300
+          mode: box
+    language:
+      default: ar
+      selector:
+        select:
+          options: [ar, en]
+  sequence:
+    - variables:
+        # User-supplied LG entity and Home Assistant LAN address.
+        tv_entity: media_player.lg_webos_tv_nano90vna
+        page_url: "http://192.168.68.240:8123/umalqura_static/tv-message.html"
+        duration: "{{ [[seconds | default(30) | int(30), 1] | max, 300] | min }}"
+        was_off: "{{ states(tv_entity) in ['off', 'unknown', 'unavailable'] }}"
+    # Older integrations may send literal "{date}"/"{time12_ar}": drop them and still show the message.
+    - variables:
+        date: "{{ date | default('') | string if (date | default('') | string | regex_match('^\\d{4}-\\d{2}-\\d{2}$')) else '' }}"
+        time: "{{ time | default('') | string if ('{' not in (time | default('') | string)) else '' }}"
+    # One explicit wake packet, or the user's existing LG turn-on automation. No uncertain retries.
+    - if:
+        - condition: template
+          value_template: "{{ was_off }}"
+      then:
+        - choose:
+            - conditions:
+                - condition: template
+                  value_template: "{{ mac | default('') | trim != '' }}"
+              sequence:
+                - action: wake_on_lan.send_magic_packet
+                  data:
+                    mac: "{{ mac | trim }}"
+          default:
+            - action: media_player.turn_on
+              target:
+                entity_id: "{{ tv_entity }}"
+        - wait_template: "{{ states(tv_entity) not in ['off', 'unknown', 'unavailable'] }}"
+          timeout: "00:01:00"
+          continue_on_timeout: true
+        - if:
+            - condition: template
+              value_template: "{{ not wait.completed }}"
+          then:
+            - stop: "لم يستيقظ تلفزيون LG: تحقق من MAC وتفعيل التشغيل عبر الشبكة واتصال الشبكة؛ media_player.turn_on وحده يحتاج أتمتة إيقاظ"
+              error: true
+        - delay:
+            seconds: 5
+    - variables:
+        previous_source: "{{ state_attr(tv_entity, 'source') }}"
+        previous_muted: "{{ state_attr(tv_entity, 'is_volume_muted') }}"
+    - action: webostv.command
+      data:
+        entity_id: "{{ tv_entity }}"
+        command: com.webos.applicationManager/getForegroundAppInfo
+      response_variable: previous_app
+    - condition: template
+      value_template: "{{ was_off or previous_app.get(tv_entity, previous_app).get('appId', '') not in ['', 'com.webos.app.browser'] }}"
+    - variables:
+        message_url: >-
+           {{ page_url ~ '#' ~ ({'title': title | default(''), 'message': message | default(''),
+             'date': date | default(''), 'time': time | default(''),
+             'seconds': duration | int, 'language': language | default('ar')} | to_json | urlencode) }}
+    # Capture mute after wake; unmute only when HA positively reports muted.
+    - if:
+        - condition: template
+          value_template: "{{ previous_muted == true }}"
+      then:
+        - action: media_player.volume_mute
+          continue_on_error: true
+          target:
+            entity_id: "{{ tv_entity }}"
+          data:
+            is_volume_muted: false
+    - action: webostv.command
+      continue_on_error: true
+      data:
+        entity_id: "{{ tv_entity }}"
+        command: system.launcher/open
+        payload:
+          target: "{{ message_url }}"
+    # Start the viewing interval after the TV reports the browser in front.
+    - repeat:
+        sequence:
+          - delay:
+              seconds: 1
+          - action: webostv.command
+            continue_on_error: true
+            data:
+              entity_id: "{{ tv_entity }}"
+              command: com.webos.applicationManager/getForegroundAppInfo
+            response_variable: opened_app
+        until:
+          - condition: template
+            value_template: "{{ (opened_app | default({})).get(tv_entity, opened_app | default({})).get('appId', '') == 'com.webos.app.browser' or repeat.index >= 8 }}"
+    - if:
+        - condition: template
+          value_template: "{{ (opened_app | default({})).get(tv_entity, opened_app | default({})).get('appId', '') == 'com.webos.app.browser' }}"
+      then:
+        - delay:
+            seconds: "{{ duration }}"
+    # Cleanup before source checks: even a failed launch or viewer switch restores mute.
+    - if:
+        - condition: template
+          value_template: "{{ not was_off and previous_muted == true and states(tv_entity) not in ['off', 'unknown', 'unavailable'] }}"
+      then:
+        - action: media_player.volume_mute
+          continue_on_error: true
+          target:
+            entity_id: "{{ tv_entity }}"
+          data:
+            is_volume_muted: true
+    - condition: template
+      value_template: "{{ states(tv_entity) not in ['off', 'unknown', 'unavailable'] }}"
+    - choose:
+        # The TV was off before the message: switch it off again.
+        - conditions:
+            - condition: template
+              value_template: "{{ was_off }}"
+          sequence:
+            - action: media_player.turn_off
+              target:
+                entity_id: "{{ tv_entity }}"
+        # The TV was on: close the browser and restore what was being watched.
+        - conditions:
+            - condition: template
+              value_template: "{{ not was_off }}"
+          sequence:
+            # Do not change the source if the viewer has already left the browser.
+            - action: webostv.command
+              data:
+                entity_id: "{{ tv_entity }}"
+                command: com.webos.applicationManager/getForegroundAppInfo
+              response_variable: current_app
+            - condition: template
+              value_template: "{{ current_app.get(tv_entity, current_app).get('appId', '') == 'com.webos.app.browser' }}"
+            - action: webostv.command
+              continue_on_error: true
+              data:
+                entity_id: "{{ tv_entity }}"
+                command: system.launcher/close
+                payload:
+                  id: com.webos.app.browser
+            - choose:
+                - conditions:
+                    - condition: template
+                      value_template: "{{ previous_source and previous_source in (state_attr(tv_entity, 'source_list') or []) }}"
+                  sequence:
+                    - action: media_player.select_source
+                      target:
+                        entity_id: "{{ tv_entity }}"
+                      data:
+                        source: "{{ previous_source }}"
+              default:
+                - action: webostv.command
+                  data:
+                    entity_id: "{{ tv_entity }}"
+                    command: com.webos.applicationManager/launch
+                    payload:
+                      id: "{{ previous_app.get(tv_entity, previous_app).get('appId') }}"

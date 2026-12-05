@@ -1,4 +1,4 @@
-# Umm al-Qura Date Card for Home Assistant — 1.0.1
+# Umm al-Qura Date Card for Home Assistant — 1.1.0
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
@@ -19,57 +19,41 @@ The supporting files are:
 - Example notification destinations and optional LG webOS TV reminder support.
 - English and Arabic guides, publishing instructions, third-party notices, and a GitHub/HACS repository template.
 
-The calendar distribution starts at **1.0.1**. The companion integration keeps its independent version **1.13.0** so existing appointment storage remains compatible. The upstream calendar baseline is 19.7.4; the accepted calendar behavior is unchanged.
+The combined distribution is **1.1.0**. Both the card and appointment engine are installed together under `umalqura_events`; the existing appointment storage format and the accepted 19.7.4 card behavior are unchanged.
 
 Back up Home Assistant before installation. Never publish your real `config`, `.storage`, `secrets.yaml`, access tokens, user IDs, network addresses, or appointments.
 
-## 2. Installation layout
+## 2. One HACS download installs both
 
-Extract the ZIP. Copy the **contents** of `home-assistant/www/` into `/config/www/`, and the **contents** of `home-assistant/custom_components/` into `/config/custom_components/` if you use appointments.
+This is now an **Integration**, not a Dashboard-only repository. Download **UmmAlQura Calendar — card and appointments** once in HACS; the download includes the compressed card, clocks, optional PDF helper, and the private appointment integration. It does not install a second HACS repository or require a separate card download.
 
-`/config/www` corresponds to `/local` in browser URLs. Do not place notification examples or credentials inside `www`, because that directory is web-accessible.
+The package does **not** automatically restart Home Assistant or choose your notification destinations. After downloading, complete the activation below. Catalog inclusion is still awaiting review; until accepted, use **HACS → ⋮ → Custom repositories**, add `https://github.com/mmarts/umalqura-date-card`, and choose **Integration**.
 
-```text
-/config/www/community/umalqura-date-card/
-  umalqura-date-card.js
-  umalqura-print-pdf.js
-  tv-message.html
-  clock/clock01.png ... clock16.png
+For a manual installation, copy the complete `custom_components/umalqura_events/` folder to `/config/custom_components/umalqura_events/`. HACS places the same folder automatically. Never put real appointment data, user IDs, tokens or notification YAML inside its `frontend/` folder.
 
-/config/custom_components/umalqura_events/
-  __init__.py
-  model.py
-  manifest.json
-```
+## 3. Activate and add the calendar card
 
-Use Home Assistant's File Editor or Studio Code Server, or another config-share method already available on your installation. On Docker, `/config` means Home Assistant's configuration folder, not a system folder on the computer.
-
-## 3. Install the calendar card
-
-1. Copy `home-assistant/www/community/umalqura-date-card/` to `/config/www/community/umalqura-date-card/`, including the complete `clock` folder.
-2. Open **Settings → Dashboards → Resources**. Depending on your Home Assistant version, this may instead be under the dashboard's edit menu. Enable Advanced Mode if your version requires it.
-3. Add one **JavaScript Module** resource:
-
-```yaml
-url: /local/community/umalqura-date-card/umalqura-date-card.js?v=1.0.1
-type: module
-```
-
-4. Edit your dashboard, choose **Add card → Manual**, and paste:
+1. Back up Home Assistant. In HACS, download this repository as **Integration**.
+2. Restart Home Assistant completely (not just a dashboard refresh).
+3. Open **Settings → Devices & services → Add integration**. Search for **UmmAlQura Calendar**, select it, and confirm. This activates both the card and private appointments. If it does not appear, clear the browser cache after restarting.
+4. The integration loads the bundled card automatically. **Do not add a separate dashboard resource.** Reload the dashboard after activation.
+5. Edit your dashboard, select **Add card → Manual**, and paste:
 
 ```yaml
 type: custom:umalqura-date-card
-english_date: false
+english_date: true
 calendars: both
 clock_type: analog
-clock_face_image: /local/community/umalqura-date-card/clock/clock01.png
+clock_face_image: /umalqura_static/clock/clock01.png
 event_delete_after: "00:00:05"
 ```
 
-5. Save and reload the dashboard. If you see `Custom element doesn't exist: umalqura-date-card`, verify the resource URL and file path, then clear the browser or Companion App frontend cache.
-6. For a digital clock, set `clock_type: digital` and omit `clock_face_image`.
+6. Save. For a digital clock, set `clock_type: digital` and omit `clock_face_image`.
+7. Private appointments work after activation. Configure notification destinations in section 5 if you want reminders on your devices.
 
-The clock and calendars work without the companion integration. Appointments and reminders require the integration described below.
+### Upgrading from the two-repository installation
+
+Keep `/config/.storage/umalqura_events`, your existing `umalqura_appointmants.yaml`, destination IDs and dashboard settings. The combined package uses the same integration domain and appointment storage; it does not import or recreate appointments. Do not run updates from the older `umalqura-events` HACS repository after switching, because both install to the same folder. Remove only its HACS download/management entry **before** downloading the combined package, with a backup; do not delete appointment storage or reminder YAML. Remove the old manually-added card resource, reload the browser, and update old clock-image URLs to `/umalqura_static/clock/clockNN.png`. Legacy `umalqura_events:` YAML setup remains supported and automatically loads the bundled card after restart, so existing YAML users need not add a second instance.
 
 ## 4. Use the clock and calendars
 
@@ -90,7 +74,7 @@ Double-click either date box to open **Date Converter**. Enter a Gregorian date 
 
 ## 5. Install private appointments and reminder destinations
 
-1. Copy `home-assistant/custom_components/umalqura_events/` to `/config/custom_components/umalqura_events/`.
+1. The appointment engine is already included and activated by section 3; **do not install it separately**.
 2. For a new installation, copy `examples/umalqura_appointmants.yaml` to `/config/umalqura_appointmants.yaml`. For an upgrade, merge only the examples you need; do not replace your existing destination file or change destination IDs used by saved appointments.
 3. Add or merge this in `configuration.yaml`, without duplicating an existing `umalqura_events:` key:
 
@@ -115,7 +99,7 @@ my_phone:
 5. Assign every destination to explicit Home Assistant user IDs. Empty `users` leaves it unavailable. Each user, including an administrator, can see and edit only their own appointments. Keep destination IDs stable.
 6. Run **Developer tools → YAML → Check configuration**, then restart Home Assistant completely.
 
-This integration is configured through YAML; do not look for an **Add integration** dialog.
+The integration is activated through **Add integration**; notification destinations are configured through YAML. Restart after changing destination YAML. Destination examples are in `examples/umalqura_appointmants.yaml` in the repository; they are not installed automatically and must be assigned explicitly to your HA users.
 
 ## 6. Create appointments and reminders
 
@@ -154,10 +138,10 @@ These are fictional examples, not personal appointments. Daily rows list only th
 
 The printer icon beside the appointment list opens an in-page preview. **Print** uses the browser's print dialog; **Close** removes temporary print content.
 
-The optional PDF helper must be at:
+The optional PDF helper is included alongside the bundled card at:
 
 ```text
-/config/www/community/umalqura-date-card/umalqura-print-pdf.js
+/config/custom_components/umalqura_events/frontend/umalqura-print-pdf.js
 ```
 
 Do not register the helper as another dashboard resource. The card detects it only inside the print dialog. Browser printing and IPP printing continue to work when the helper is absent; **Save as PDF** becomes available only after a valid same-origin helper is detected.
@@ -175,7 +159,7 @@ Some Companion App versions do not open the system print dialog. Open the same d
 The LG support page temporarily opens the TV browser, displays the reminder, generates three fixed beeps locally, and attempts to restore the previous source or turn off a TV that was previously off. This is not an overlay on top of a TV channel.
 
 1. Configure Home Assistant's **LG webOS TV** integration and accept pairing.
-2. Keep `tv-message.html` beside the calendar card at the path shown above.
+2. Keep `tv-message.html` inside the integration’s `frontend/` folder, beside the calendar card at the path shown above.
 3. Merge `examples/lg-tv-message/lg_tv_message_scripts.yaml` into your existing scripts. Do not duplicate a `script:` key; if you use `script: !include scripts.yaml`, merge the entries into that included file.
 4. If you also want manually typed TV messages, merge the helpers and wrapper script from `tv-message-inputs.yaml` into the appropriate existing sections. This uses built-in Home Assistant helpers and scripts, not another custom card.
 5. Merge `appointment-destination.yaml` into your appointment destination file, assign explicit users, replace the example TV entity and page URL, and keep the destination ID stable.
@@ -184,32 +168,21 @@ The LG support page temporarily opens the TV browser, displays the reminder, gen
 
 The reminder text travels in the URL fragment and is not written to a public message file, but it may appear in Home Assistant traces and on the TV. Do not use highly sensitive information. Physical wake, beep, browser launch, mute restoration, and source restoration depend on the TV. These files do not provide Samsung TV support.
 
-## 9. Publish on GitHub and HACS
+## 9. GitHub and the HACS catalog
 
-GitHub stores the project and GitHub Releases distributes ZIP files. GitHub Marketplace is not a Home Assistant dashboard-card store; use HACS for card discovery and installation.
+The combined repository is `mmarts/umalqura-date-card`, in the **Integration** category. HACS downloads `custom_components/umalqura_events` with its bundled `frontend` assets in one operation. `hacs.json` must not specify a Dashboard filename. Both HACS Integration validation and Hassfest must pass before a full release is published.
 
-The package contains one repository template: `github/umalqura-date-card/`. Upload the **contents of that folder**, not its parent `github` folder, into a repository named `umalqura-date-card`.
+The catalog request must add only `mmarts/umalqura-date-card` to HACS's `integration` list, not the `plugin` list or a second events repository. Until accepted by HACS maintainers, users must add the combined repository under Custom repositories as Integration. Acceptance is not automatic.
 
-1. Confirm redistribution rights for the clock images and bundled PDF libraries. The owner states that the original project code is their own programming. No open-source license has been selected on their behalf; read `RIGHTS-NOTICE.md` and retain third-party notices.
-2. Create a GitHub repository. Keep it Private until image/library rights are resolved; make it Public only when you are permitted to publish everything.
-3. Upload `README.md`, `hacs.json`, `dist/`, `docs/`, `RIGHTS-NOTICE.md`, and `.github/workflows/validate.yml`. Add a suitable LICENSE only for code/content you are entitled to license.
-4. Add a real screenshot of the calendar card without personal appointments or names. Add a description, Topics such as `home-assistant`, `hacs`, and `lovelace`, and enable Issues.
-5. Commit the files. Open **Releases → Draft a new release**, create tag `v1.0.1`, attach the distribution ZIP and guides, and publish the release.
-6. In HACS, open **Custom repositories**, add the repository as **Dashboard**, download it, and test the resource, clock faces, appointments, and printing.
-7. Open the repository's **Actions** tab and confirm the HACS validation workflow passes without ignores.
-8. To request inclusion in the public HACS store, follow `hacs.xyz/docs/publish/include/`: fork `hacs/default`, add `OWNER/umalqura-date-card` alphabetically to the `plugin` file, and open a complete pull request. Acceptance is not guaranteed.
-
-HACS Dashboard installation does not automatically install the Python companion integration or YAML reminder destinations. Install those manually. Publishing the integration separately requires an Integration repository, completed manifest metadata, Hassfest validation, and its own release.
-
-For later public releases, increment the version and the manual resource `?v=` value. Do not rename an already published release or reuse its tag.
+The original code uses the MIT license chosen by the owner; keep third-party PDF notices and confirm clock-image redistribution rights. Preserve previous tags for existing installations and increment future combined releases without reusing a tag.
 
 ## 10. Troubleshooting and verification limits
 
-- **Card does not appear:** verify the JavaScript Module URL, check that the file opens without a 404, and clear the frontend cache. Register only `umalqura-date-card.js`; there is no second readable or `.min.js` resource to add.
-- **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `community/umalqura-date-card/clock/` and that the selected filename matches exactly.
+- **Card does not appear:** confirm the combined Integration is downloaded, Home Assistant was restarted and UmmAlQura Calendar was activated. Then reload the browser. The integration registers the card automatically; do not add a manual resource. Check `/umalqura_static/umalqura-date-card.js` for a 404.
+- **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `custom_components/umalqura_events/frontend/clock/` and that the selected filename matches exactly.
 - **No notification destinations:** check the include path, the exact `umalqura_appointmant` spelling, explicit user IDs, configuration validation, and the full restart.
 - **No reminder arrives:** test the underlying `notify` or `script` action directly in Developer tools. Configure phone permissions, Alexa, Telegram, SMTP, or WhatsApp independently before using their destination examples.
 - **Phone printing fails:** use Safari or Chrome instead of the Companion App. IPP and PDF have their own requirements described above.
 - **LG does not display or restore:** inspect the script trace and test your model's webOS support. Restarting Home Assistant or stopping the script during its delay can interrupt cleanup.
 
-This package has been checked with simulated Home Assistant responses. Your physical Home Assistant installation, phones, TV, printer, external access, GitHub release, and HACS acceptance still require testing on your own accounts and devices.
+The combined activation and authenticated appointment save/readback were checked on a real local Home Assistant 2025.6.3 instance at desktop and phone widths. Calendar and reminder regression tests also passed. Physical phones, TV, printer, remote access and HACS catalog acceptance remain device- or reviewer-dependent.

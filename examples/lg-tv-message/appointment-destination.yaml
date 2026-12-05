@@ -1,0 +1,20 @@
+# Merge this entry into /config/umalqura_appointmants.yaml, not a replacement file.
+# Assign actual user IDs before use; do not make private appointment text shared by default.
+umalqura_lg_tv_msg_browser:
+  users: []
+  label: "LG timed message / رسالة LG مؤقتة"
+  kind: tv
+  # Start without holding the appointment scheduler open throughout the TV delay.
+  # Sent means the script started, NOT that the TV displayed/restored successfully.
+  service: script.turn_on
+  data:
+    entity_id: script.lg_tv_msg_browser
+    variables:
+      title: "تذكير بموعد"
+      message: "{message}"
+      date: "{date}"
+      time: "{time12_ar}"
+      seconds: 30
+      language: ar
+      # MAC of the TV's active network connection (user supplied); required to wake a powered-off TV.
+      mac: "64:95:6C:AF:72:8D"

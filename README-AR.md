@@ -1,10 +1,10 @@
-# بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.0.1
+# بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.1.0
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
 <img src="docs/umalqura-calendar.png" alt="Main UmmAlQura calendar" width="320">
 
-[English guide](README-EN.md) | الدليل العربي
+[English guide](README.md) | الدليل العربي
 
 ## 1. محتويات الحزمة
 
@@ -19,57 +19,41 @@
 - أمثلة وجهات التنبيه ودعمًا اختياريًا لتذكيرات تلفزيون LG webOS.
 - أدلة عربية وإنجليزية وتعليمات النشر وإشعارات المكتبات وقالب مستودع GitHub/HACS.
 
-يبدأ توزيع التقويم من **1.0.1**. يحتفظ تكامل المواعيد بإصداره المستقل **1.13.0** للمحافظة على توافق التخزين. الأساس السابق للبطاقة هو 19.7.4، والسلوك المقبول للتقويم محفوظ.
+إصدار التوزيع الموحّد هو **1.1.0**. تثبت البطاقة وتكامل المواعيد معًا ضمن `umalqura_events` مع المحافظة على صيغة تخزين المواعيد والسلوك المقبول للبطاقة 19.7.4.
 
 خذ نسخة احتياطية كاملة من Home Assistant قبل التركيب. لا تنشر مجلد `config` الحقيقي أو `.storage` أو `secrets.yaml` أو رموز الدخول أو معرفات المستخدمين والشبكة أو مواعيدك.
 
-## 2. مسارات التركيب
+## 2. تنزيل واحد من HACS يشمل البطاقة والمواعيد
 
-فك ضغط ZIP. انسخ **محتويات** `home-assistant/www` إلى `/config/www`، وانسخ **محتويات** `home-assistant/custom_components` إلى `/config/custom_components` إذا كنت تستخدم المواعيد.
+هذه الحزمة الآن من فئة **Integration (تكامل)** وليست Dashboard فقط. نزّل **UmmAlQura Calendar — card and appointments** مرة واحدة؛ يتضمن التنزيل البطاقة المضغوطة وصور الساعة ومساعد PDF الاختياري وتكامل المواعيد الخاصة. لا يلزم تنزيل مستودع ثانٍ.
 
-يقابل `/config/www` عنوان `/local` في المتصفح. لا تضع أمثلة الوجهات أو بيانات الدخول داخل `www` لأن هذا المجلد متاح عبر الويب.
+لا تعيد الحزمة تشغيل Home Assistant تلقائيًا ولا تختار وجهات إشعاراتك. أكمل التفعيل أدناه. الإدراج العام ما زال بانتظار المراجعة؛ حاليًا افتح **HACS ← ⋮ ← Custom repositories**، وأضف `https://github.com/mmarts/umalqura-date-card` واختر **Integration**.
 
-```text
-/config/www/community/umalqura-date-card/
-  umalqura-date-card.js
-  umalqura-print-pdf.js
-  tv-message.html
-  clock/clock01.png ... clock16.png
+للتركيب اليدوي انسخ مجلد `custom_components/umalqura_events` كاملًا إلى `/config/custom_components/umalqura_events`؛ يضع HACS المجلد نفسه تلقائيًا. لا تضع المواعيد الخاصة أو معرفات المستخدمين أو رموز الدخول أو YAML الإشعارات داخل مجلد `frontend`.
 
-/config/custom_components/umalqura_events/
-  __init__.py
-  model.py
-  manifest.json
-```
+## 3. التفعيل وإضافة البطاقة
 
-استخدم File Editor أو Studio Code Server أو مشاركة ملفات الإعدادات المتاحة لديك. في Docker المقصود بـ `/config` مجلد إعدادات Home Assistant، لا مجلد نظام الكمبيوتر.
-
-## 3. تركيب بطاقة التقويم
-
-1. انسخ `home-assistant/www/community/umalqura-date-card` إلى `/config/www/community/umalqura-date-card` مع مجلد `clock` كاملًا.
-2. افتح **الإعدادات ← لوحات التحكم ← الموارد**. في بعض الإصدارات توجد الموارد من قائمة تحرير اللوحة. فعّل الوضع المتقدم إذا طلبه إصدارك.
-3. أضف موردًا واحدًا من نوع **JavaScript Module**:
-
-```yaml
-url: /local/community/umalqura-date-card/umalqura-date-card.js?v=1.0.1
-type: module
-```
-
-4. اختر تحرير اللوحة ثم **إضافة بطاقة ← يدوي** والصق:
+1. خذ نسخة احتياطية ثم نزّل المستودع من HACS كفئة **Integration**.
+2. أعد تشغيل Home Assistant بالكامل، وليس تحديث لوحة التحكم فقط.
+3. افتح **الإعدادات ← الأجهزة والخدمات ← إضافة تكامل**، وابحث عن **UmmAlQura Calendar** واختره وأكد التفعيل. يتفعّل التقويم والمواعيد معًا. إذا لم يظهر، امسح ذاكرة المتصفح المؤقتة بعد إعادة التشغيل.
+4. يحمّل التكامل البطاقة تلقائيًا؛ **لا تضف مورد لوحة منفصلًا**. أعد تحميل لوحة التحكم بعد التفعيل.
+5. حرر اللوحة واختر **إضافة بطاقة ← يدوي** والصق:
 
 ```yaml
 type: custom:umalqura-date-card
 english_date: false
 calendars: both
 clock_type: analog
-clock_face_image: /local/community/umalqura-date-card/clock/clock01.png
+clock_face_image: /umalqura_static/clock/clock01.png
 event_delete_after: "00:00:05"
 ```
 
-5. احفظ وأعد تحميل الصفحة. إذا ظهر `Custom element doesn't exist: umalqura-date-card` فراجع عنوان المورد والمسار ثم امسح ذاكرة الواجهة المؤقتة في المتصفح أو تطبيق الهاتف.
-6. للساعة الرقمية استخدم `clock_type: digital` واحذف `clock_face_image`.
+6. احفظ. للساعة الرقمية اضبط `clock_type: digital` واحذف `clock_face_image`.
+7. تعمل المواعيد الخاصة بعد التفعيل. اضبط وجهات الإشعار في القسم 5 لتلقي التذكيرات على أجهزتك.
 
-تعمل الساعة والتقاويم دون تكامل المواعيد. تحتاج المواعيد والتذكيرات إلى التكامل الموضح أدناه.
+### التحديث من التركيب السابق بمستودعين
+
+احتفظ بـ `/config/.storage/umalqura_events` وملف `umalqura_appointmants.yaml` ومعرفات الوجهات وإعدادات البطاقة. يستخدم التوزيع الموحّد نطاق التكامل ومخزن المواعيد نفسيهما؛ لا يعيد إنشاء المواعيد. لا تحدّث من مستودع `umalqura-events` القديم بعد الانتقال لأنه يثبت في المجلد نفسه. بعد أخذ نسخة احتياطية أزل إدارة التنزيل القديم من HACS **قبل** تنزيل الحزمة الموحّدة، دون حذف مخزن المواعيد أو YAML التذكيرات. أزل مورد البطاقة اليدوي القديم وأعد تحميل المتصفح، وغيّر روابط صور الساعة القديمة إلى `/umalqura_static/clock/clockNN.png`. يظل إعداد YAML الحالي `umalqura_events:` مدعومًا ويحمّل البطاقة تلقائيًا بعد إعادة التشغيل، فلا تضف نسخة ثانية من التكامل.
 
 ## 4. استخدام الساعة والتقويم
 
@@ -90,7 +74,7 @@ event_delete_after: "00:00:05"
 
 ## 5. تركيب المواعيد الخاصة ووجهات التذكير
 
-1. انسخ `home-assistant/custom_components/umalqura_events` إلى `/config/custom_components/umalqura_events`.
+1. تكامل المواعيد مضمن ومفعّل من القسم 3؛ **لا تثبته منفصلًا**.
 2. عند التثبيت الجديد انسخ `examples/umalqura_appointmants.yaml` إلى `/config/umalqura_appointmants.yaml`. عند التحديث ادمج الأمثلة المطلوبة فقط؛ لا تستبدل ملفك الحالي ولا تغير معرفات الوجهات المستخدمة في مواعيد محفوظة.
 3. أضف أو ادمج التالي في `configuration.yaml` دون تكرار مفتاح `umalqura_events:`:
 
@@ -115,7 +99,7 @@ my_phone:
 5. عيّن لكل وجهة معرفات مستخدمي Home Assistant الصريحة. `users` الفارغة تجعلها غير متاحة. كل مستخدم، بما فيه المدير، يرى ويعدل مواعيده فقط. حافظ على معرفات الوجهات.
 6. اختر **أدوات المطور ← YAML ← فحص الإعدادات** ثم أعد تشغيل Home Assistant بالكامل.
 
-هذا التكامل يضبط عبر YAML؛ لا تبحث عن نافذة **Add integration**.
+فعّل التكامل من **إضافة تكامل**، واضبط وجهات الإشعار عبر YAML ثم أعد التشغيل. أمثلة الوجهات في `examples/umalqura_appointmants.yaml` بالمستودع ولا تثبت تلقائيًا؛ عيّنها صراحة لمستخدمي Home Assistant.
 
 ## 6. إنشاء المواعيد والتذكيرات
 
@@ -157,7 +141,7 @@ my_phone:
 مسار مساعد PDF الاختياري:
 
 ```text
-/config/www/community/umalqura-date-card/umalqura-print-pdf.js
+/config/custom_components/umalqura_events/frontend/umalqura-print-pdf.js
 ```
 
 لا تسجل المساعد كمورد لوحة إضافي. تكتشفه البطاقة داخل نافذة الطباعة فقط. تستمر الطباعة العادية وIPP عند غيابه؛ ويصبح **Save as PDF** متاحًا فقط بعد اكتشاف مساعد صالح على الخادم نفسه.
@@ -184,32 +168,21 @@ my_phone:
 
 ينتقل النص في جزء الرابط ولا يكتب في ملف رسائل عام، لكنه قد يظهر في تتبع Home Assistant وعلى التلفزيون. لا تستخدم معلومات شديدة الحساسية. يعتمد الإيقاظ والصفارة وفتح المتصفح واستعادة الكتم والمصدر على الجهاز. لا توفر هذه الملفات دعمًا لتلفزيون سامسونج.
 
-## 9. النشر على GitHub وHACS
+## 9. GitHub ومتجر HACS
 
-يحفظ GitHub المشروع ويوزع GitHub Releases ملفات ZIP. GitHub Marketplace ليس متجر كروت Home Assistant؛ استخدم HACS لاكتشاف البطاقة وتثبيتها.
+المستودع الموحّد `mmarts/umalqura-date-card` من فئة **Integration**. ينزّل HACS مجلد `custom_components/umalqura_events` بما فيه ملفات `frontend` بعملية واحدة. لا يحدد `hacs.json` اسم ملف Dashboard. يجب نجاح فحص HACS لفئة Integration وفحص Hassfest قبل نشر إصدار كامل.
 
-تتضمن الحزمة قالب مستودع واحدًا: `github/umalqura-date-card/`. ارفع **محتويات هذا المجلد**، لا مجلد `github` الأب، إلى مستودع اسمه `umalqura-date-card`.
+يضيف طلب الإدراج العام `mmarts/umalqura-date-card` فقط إلى قائمة `integration`، وليس قائمة `plugin` أو مستودع مواعيد ثانٍ. حتى قبول المراجعين أضف المستودع من Custom repositories كفئة Integration؛ القبول غير تلقائي.
 
-1. تحقق من حقوق إعادة توزيع صور الساعة ومكتبات PDF. حسب تصريح المالك، الكود الأصلي من برمجته وملكه. لم يُختر ترخيص مفتوح نيابة عنه؛ اقرأ `RIGHTS-NOTICE.md` واحتفظ بإشعارات الأطراف الثالثة.
-2. أنشئ مستودع GitHub. اجعله Private حتى تتحقق من حقوق الصور والمكتبات، ثم Public فقط عندما يكون لديك إذن نشر جميع المحتويات.
-3. ارفع `README.md` و`hacs.json` و`dist` و`docs` و`RIGHTS-NOTICE.md` و`.github/workflows/validate.yml`. أضف LICENSE مناسبًا فقط للكود والمحتوى الذي تملك حق ترخيصه.
-4. أضف لقطة حقيقية للبطاقة بلا أسماء أو مواعيد شخصية. أضف وصفًا وTopics مثل `home-assistant` و`hacs` و`lovelace` وفعّل Issues.
-5. احفظ الملفات ثم افتح **Releases ← Draft a new release**، وأنشئ tag باسم `v1.0.1`، وأرفق ZIP والأدلة، ثم انشر الإصدار.
-6. في HACS افتح **Custom repositories** وأضف المستودع كنوع **Dashboard**، ثم نزل البطاقة واختبر المورد وصور الساعة والمواعيد والطباعة.
-7. افتح تبويب **Actions** في GitHub وتأكد من نجاح فحص HACS دون ignores.
-8. لطلب الإدراج العام اتبع `hacs.xyz/docs/publish/include/`: اعمل Fork لمستودع `hacs/default`، وأضف `OWNER/umalqura-date-card` أبجديًا إلى ملف `plugin`، ثم افتح Pull request مكتملًا. القبول غير مضمون.
-
-لا يثبت HACS Dashboard تلقائيًا تكامل Python أو وجهات YAML؛ ثبتهما يدويًا. نشر التكامل منفصلًا يحتاج مستودع Integration وبيانات manifest مكتملة وفحص Hassfest وإصدارًا خاصًا.
-
-في الإصدارات التالية زد رقم النسخة وقيمة `?v=` في المورد اليدوي. لا تغير اسم إصدار منشور ولا تعد استخدام tag قديم.
+الكود الأصلي بترخيص MIT الذي اختاره المالك. احتفظ بإشعارات مكتبات PDF وتحقق من حقوق إعادة توزيع صور الساعة. حافظ على الإصدارات القديمة وزد رقم كل إصدار موحّد جديد دون إعادة استخدام الوسم.
 
 ## 10. حل المشاكل وحدود التحقق
 
-- **لا تظهر البطاقة:** راجع عنوان JavaScript Module وتأكد أن الملف يفتح بلا 404 ثم امسح ذاكرة الواجهة. سجل `umalqura-date-card.js` فقط؛ لا يوجد ملف مقروء أو `.min.js` آخر لإضافته.
-- **لا تظهر صورة الساعة:** تأكد من وجود `clock/clock01.png` حتى `clock16.png` داخل `community/umalqura-date-card/clock` ومن تطابق الاسم.
+- **لا تظهر البطاقة:** تأكد من تنزيل الحزمة كفئة Integration وإعادة تشغيل Home Assistant وتفعيل UmmAlQura Calendar ثم أعد تحميل المتصفح. يحمّل التكامل البطاقة تلقائيًا؛ لا تضف موردًا يدويًا. تحقق من `/umalqura_static/umalqura-date-card.js` إذا ظهر 404.
+- **لا تظهر صورة الساعة:** تأكد من وجود `clock/clock01.png` حتى `clock16.png` داخل `custom_components/umalqura_events/frontend/clock` ومن تطابق الاسم.
 - **لا تظهر وجهات التنبيه:** راجع مسار include وتهجئة `umalqura_appointmant` ومعرفات المستخدمين الصريحة وفحص الإعدادات وإعادة التشغيل الكاملة.
 - **لا يصل التنبيه:** اختبر إجراء `notify` أو `script` مباشرة من أدوات المطور. اضبط أذونات الهاتف أو Alexa أو Telegram أو SMTP أو WhatsApp بصورة مستقلة قبل استخدام أمثلتها.
 - **لا تعمل طباعة الهاتف:** استخدم Safari أو Chrome بدل Companion App. لـ IPP وPDF متطلباتهما الموضحة أعلاه.
 - **لا يعرض LG أو لا يعود للمصدر:** راجع تتبع السكربت وتوافق webOS في موديلك. إعادة تشغيل Home Assistant أو إيقاف السكربت أثناء المهلة قد يمنع التنظيف.
 
-تم فحص الحزمة باستجابات Home Assistant محاكاة. يبقى تثبيتك الفعلي والهواتف والتلفزيون والطابعة والوصول الخارجي وإصدار GitHub وقبول HACS بحاجة إلى اختبار على حساباتك وأجهزتك.
+تم اختبار التفعيل الموحّد وحفظ المواعيد واسترجاعها باتصال موثّق على نسخة Home Assistant حقيقية محلية 2025.6.3 بعرض الكمبيوتر والهاتف، مع نجاح اختبارات التقويم والتذكيرات. يبقى عمل الهواتف والتلفزيون والطابعة والوصول الخارجي وقبول متجر HACS مرتبطًا بالأجهزة والمراجعين.

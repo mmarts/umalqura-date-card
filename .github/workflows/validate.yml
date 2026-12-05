@@ -1,8 +1,5 @@
 name: Validate HACS
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 permissions: {}
 jobs:
   validate:
@@ -10,4 +7,4 @@ jobs:
     steps:
       - uses: hacs/action@main
         with:
-          category: plugin
+          category: integration

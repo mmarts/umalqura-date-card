@@ -1,0 +1,25 @@
+# Merge these sections into configuration.yaml. Do not duplicate existing keys.
+# If a section uses !include, merge its entries into that included file instead.
+input_text:
+  message_title:
+    name: TV Message Title
+    max: 255
+  message_body:
+    name: TV Message Body
+    max: 255
+
+script:
+  lg_tv_msg_from_inputs:
+    alias: Send TV message from inputs
+    mode: single
+    sequence:
+      # Ignore an empty form; preserve text exactly otherwise.
+      - condition: template
+        value_template: "{{ states('input_text.message_title') | trim != '' or states('input_text.message_body') | trim != '' }}"
+      - action: script.lg_tv_msg_browser
+        data:
+          mac: "64:95:6C:AF:72:8D"
+          title: "{{ states('input_text.message_title') }}"
+          message: "{{ states('input_text.message_body') }}"
+          seconds: 30
+          language: en
