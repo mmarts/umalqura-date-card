@@ -174,4 +174,4 @@ LG وwebOS علامتان تجاريتان لشركة LG Electronics. هذا ا�
 
 ## الترخيص
 
-حقوق النشر © 2026 Abdullah Daghistani. بترخيص [MIT](LICENSE). إشعارات المكتبات الخارجية في [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
+حقوق النشر © 2026 Abdullah Daghestani. بترخيص [MIT](LICENSE). إشعارات المكتبات الخارجية في [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
