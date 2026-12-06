@@ -174,4 +174,4 @@ LG and webOS are trademarks of LG Electronics. This project is not affiliated wi
 
 ## License
 
-Copyright © 2026 Abdullah Daghistani. Licensed under [MIT](LICENSE). Third-party library notices are in [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
+Copyright © 2026 Abdullah Daghestani. Licensed under [MIT](LICENSE). Third-party library notices are in [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
