@@ -10,6 +10,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_point_in_utc_time, async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
+from .printer import printer_url, send_page
 from .model import last_cycle, action_list, dispatch_calls, due_at, expires_at, month_date, next_date, validate_event, visible, user_profiles
 
 DOMAIN = "umalqura_events"
@@ -31,7 +32,8 @@ PROFILE = vol.All(vol.Schema({vol.Required("label"): cv.string,
     vol.Optional("service"): cv.string,
     vol.Optional("actions"): vol.All(cv.ensure_list, [ACTION])}, extra=vol.ALLOW_EXTRA), _one_target)
 APPOINTMANT = "umalqura_appointmant"
-CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({vol.Optional(APPOINTMANT, default={}): {cv.slug: PROFILE}})}, extra=vol.ALLOW_EXTRA)
+CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({vol.Optional(APPOINTMANT, default={}): {cv.slug: PROFILE},
+    vol.Optional("printer"): cv.string})}, extra=vol.ALLOW_EXTRA)
 
 
 def configured_profiles(settings):
@@ -51,11 +53,14 @@ async def async_setup(hass, config):
     manager = Manager(hass, profiles)
     await manager.load()
     hass.data[DOMAIN] = manager
+    manager.printer = config[DOMAIN].get("printer")
     # Recovery sweep also covers missed/early timer callbacks and clock changes.
     manager.cleanup_cancel = async_track_time_interval(hass, manager.cleanup, timedelta(seconds=30))
     websocket_api.async_register_command(hass, ws_list)
     websocket_api.async_register_command(hass, ws_save)
     websocket_api.async_register_command(hass, ws_delete)
+    websocket_api.async_register_command(hass, ws_printer)
+    websocket_api.async_register_command(hass, ws_print)
     return True
 
 
@@ -342,3 +347,46 @@ async def ws_delete(hass, connection, msg):
     except Exception:
         _LOGGER.exception("Unable to delete event")
         connection.send_error(msg["id"], "delete_failed", "Could not delete event; try again")
+
+
+def _printer(hass):
+    """The owner's printer: YAML first, else the single printer HA's IPP integration knows."""
+    return printer_url(getattr(hass.data[DOMAIN], "printer", None), hass.config_entries.async_entries("ipp"))
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/printer"})
+@websocket_api.async_response
+async def ws_printer(hass, connection, msg):
+    try:
+        available = bool(_printer(hass))
+    except ValueError:
+        available = False
+    connection.send_result(msg["id"], {"available": available})
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/print", vol.Required("page"): cv.string, vol.Optional("number", default=1): int})
+@websocket_api.async_response
+async def ws_print(hass, connection, msg):
+    import base64
+    from homeassistant.helpers.aiohttp_client import async_get_clientsession
+    try:
+        url = _printer(hass)
+        if not url:
+            raise ValueError("No printer is set up in Home Assistant")
+        page = base64.b64decode(msg["page"], validate=True)
+        # Household printers use self-signed certificates on ipps.
+        session = async_get_clientsession(hass, verify_ssl=False)
+
+        async def post(target, body):
+            async with session.post(target, data=body, headers={"Content-Type": "application/ipp"}, timeout=60) as response:
+                if response.status != 200:
+                    raise ValueError(f"The printer answered HTTP {response.status}")
+                return await response.read()
+
+        await send_page(post, url, connection.user.name, page, msg["number"])
+        connection.send_result(msg["id"], {"ok": True})
+    except ValueError as err:
+        connection.send_error(msg["id"], "print_failed", str(err))
+    except Exception:
+        _LOGGER.exception("Unable to print appointments")
+        connection.send_error(msg["id"], "print_failed", "The printer could not be reached; check that it is on")

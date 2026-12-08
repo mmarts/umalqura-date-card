@@ -1,4 +1,4 @@
-# بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.1.1
+# بطاقة ساعة وتقويم أم القرى لـ Home Assistant — الإصدار 1.0.0
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
@@ -10,11 +10,19 @@
 
 ## 1. تقويم أم القرى
 
-الإصدار **1.1.1** يشمل بطاقة التقويم والمواعيد الخاصة في تنزيل واحد: ساعة رقمية أو بعقارب، والتاريخين الميلادي والهجري، ومحول التاريخ، والتذكيرات وطباعة المواعيد.
+الإصدار **1.0.0** يشمل بطاقة التقويم والمواعيد الخاصة في تنزيل واحد: ساعة رقمية أو بعقارب، والتاريخين الميلادي والهجري، ومحول التاريخ، والتذكيرات وطباعة المواعيد.
 
 المواعيد خاصة بكل مستخدم مسجل في Home Assistant. كل مستخدم، بما فيه المدير، يرى ويعدل مواعيده فقط.
 
 ## 2. التثبيت من HACS
+
+**التثبيت السريع:** اضغط الزر الأول لفتح البطاقة في HACS، ثم **Download**، وأعد تشغيل Home Assistant. بعدها اضغط الزر الثاني للتفعيل (يثبت أيضًا المواعيد الخاصة `umalqura_events`).
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mmarts&repository=umalqura-date-card&category=integration)
+
+[![Add UmmAlQura Calendar](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=umalqura_events)
+
+أو ثبّتها خطوة بخطوة:
 
 1. افتح **HACS ← ⋮ ← Custom repositories**.
 2. الصق `https://github.com/mmarts/umalqura-date-card`.
@@ -32,13 +40,39 @@
 4. يحمّل التكامل البطاقة تلقائيًا؛ **لا تضف مورد لوحة منفصلًا**. أعد تحميل لوحة التحكم بعد التفعيل.
 5. حرر اللوحة واختر **إضافة بطاقة ← يدوي** والصق:
 
+عند اختيار البطاقة من **إضافة بطاقة** تبدأ بهذه الإعدادات: التقويم الميلادي فقط، التاريخ المزدوج مغلق، الوقت والتاريخ بالإنجليزية، ساعة رقمية 12 ساعة، والثيم الداكن. غيّرها من محرر البطاقة، أو الصق YAML عبر **يدوي**:
+
 ```yaml
 type: custom:umalqura-date-card
-english_date: false
 calendars: both
+english_date: false
 clock_type: analog
 clock_face_image: /umalqura_static/clock/clock01.png
 event_delete_after: "00:00:05"
+```
+
+لتغيير الألوان والأحجام أضف نمط `card_mod` (يعمل مع إضافة card-mod أو بدونها):
+
+```yaml
+card_mod:
+  style: |
+    .title {
+      text-align: center;
+      color: red;
+      font-size: 30px;
+    }
+    .day-name {
+      color: yellow;
+      font-size: 20px;
+    }
+    .time-part {
+      color: lightblue;
+      font-size: 30px;
+    }
+    .am-pm-part {
+      color: red;
+      font-size: 18px;
+    }
 ```
 
 6. احفظ. للساعة الرقمية اضبط `clock_type: digital` واحذف `clock_face_image`.
@@ -129,21 +163,26 @@ my_phone:
 
 <img src="docs/appointment-list-ar.png" alt="مثال لقائمة المواعيد" width="320">
 
-## 7. طباعة المواعيد وحفظ PDF
+## 7. طباعة المواعيد
 
-تفتح أيقونة الطابعة بجوار قائمة المواعيد معاينة داخل الصفحة. يستخدم زر **Print** نافذة طباعة المتصفح، ويزيل **Close** المحتوى المؤقت.
+تفتح أيقونة الطابعة بجوار قائمة المواعيد معاينة لكل المواعيد. اضغط **🖨** للطباعة و**×** للإغلاق.
 
-مسار مساعد PDF الاختياري:
+- **على الحاسوب، أو في Chrome أو Safari على الهاتف:** يفتح 🖨 شاشة الطباعة في الجهاز. اختر طابعتك منها، أو اختر **حفظ بتنسيق PDF** إذا أردت ملفًا.
+- **في تطبيق Home Assistant على الهاتف:** التطبيق نفسه لا يطبع، لذلك يرسل 🖨 المواعيد إلى Home Assistant الذي يطبعها على طابعتك مباشرة. لا تفتح أي شاشة في الهاتف، وتعرض النافذة عدد الصفحات المرسلة.
 
-```text
-/config/custom_components/umalqura_events/frontend/umalqura-print-pdf.js
+لتعمل الطباعة من تطبيق الهاتف يجب أن يعرف Home Assistant طابعتك:
+
+1. **الأسهل:** أضف طابعتك مرة واحدة من **الإعدادات ← الأجهزة والخدمات ← إضافة تكامل ← Internet Printing Protocol (IPP)**. عندما يعرف Home Assistant طابعة واحدة فقط تستخدمها البطاقة تلقائيًا.
+2. **عند وجود أكثر من طابعة:** اكتب الطابعة المطلوبة في `configuration.yaml` ثم أعد التشغيل:
+
+```yaml
+umalqura_events:
+  printer: ipp://192.168.1.50/ipp/print
 ```
 
-لا تسجل المساعد كمورد لوحة إضافي. تكتشفه البطاقة داخل نافذة الطباعة فقط. تستمر الطباعة العادية عند غيابه؛ ويصبح **Save as PDF** متاحًا فقط بعد اكتشاف مساعد صالح على الخادم نفسه.
+إذا لم تُضبط طابعة، يخبرك 🖨 في تطبيق الهاتف بذلك، ويظهر في أندرويد زر **فتح في المتصفح**. إذا فشلت صفحة تتوقف البطاقة ولا تعيد إرسالها، فتحقق من الطابعة قبل المحاولة مجددًا.
 
-يظهر سطر أيام الموعد اليومي في القائمة وطباعة المتصفح وPDF.
-
-بعض نسخ Companion App لا تفتح نافذة طباعة النظام. افتح اللوحة نفسها في Chrome على Android أو Safari على iPhone. يلزم إعداد طابعة هاتف صالح مثل AirPrint أو خدمة طباعة Android.
+يظهر سطر أيام الموعد اليومي في القائمة وفي الورقة المطبوعة.
 
 ## 8. تذكيرات LG webOS الاختيارية
 
@@ -166,10 +205,10 @@ LG وwebOS علامتان تجاريتان لشركة LG Electronics. هذا ا�
 - **لا تظهر صورة الساعة:** تأكد من وجود `clock/clock01.png` حتى `clock16.png` داخل `custom_components/umalqura_events/frontend/clock` ومن تطابق الاسم.
 - **لا تظهر وجهات التنبيه:** راجع مسار include وتهجئة `umalqura_appointmant` ومعرفات المستخدمين الصريحة وفحص الإعدادات وإعادة التشغيل الكاملة.
 - **لا يصل التنبيه:** اختبر إجراء `notify` أو `script` مباشرة من أدوات المطور. اضبط أذونات الهاتف أو Alexa أو Telegram أو SMTP أو WhatsApp بصورة مستقلة قبل استخدام أمثلتها.
-- **لا تعمل طباعة الهاتف:** استخدم Safari أو Chrome بدل Companion App. يتطلب PDF المساعد الاختياري الموضح أعلاه.
+- **لا تعمل طباعة الهاتف:** في تطبيق Home Assistant أضف طابعتك إلى Home Assistant كما في القسم 7، أو استخدم Safari أو Chrome.
 - **لا يعرض LG أو لا يعود للمصدر:** راجع تتبع السكربت وتوافق webOS في موديلك. إعادة تشغيل Home Assistant أو إيقاف السكربت أثناء المهلة قد يمنع التنظيف.
 
 
 ## الترخيص
 
-حقوق النشر © 2026 Abdullah Daghestani. بترخيص [MIT](LICENSE). إشعارات المكتبات الخارجية في [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
+حقوق النشر © 2026 Abdullah Daghestani. بترخيص [MIT](LICENSE).

@@ -1,4 +1,4 @@
-# Umm al-Qura Date Card for Home Assistant — 1.1.1
+# Umm al-Qura Date Card for Home Assistant — 1.0.0
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
@@ -10,11 +10,19 @@ English guide | [Arabic guide](README-AR.md)
 
 ## 1. UmmAlQura Calendar
 
-Version **1.1.1** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
+Version **1.0.0** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
 
 Appointments are specific to each signed-in Home Assistant user. Every user, including an administrator, can see and edit only their own appointments.
 
 ## 2. Install with HACS
+
+**Quick install:** press the first button to open this card in HACS, select **Download**, and restart Home Assistant. Then press the second button to activate it (this also installs private appointments, `umalqura_events`).
+
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mmarts&repository=umalqura-date-card&category=integration)
+
+[![Add UmmAlQura Calendar](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=umalqura_events)
+
+Or install it step by step:
 
 1. Open **HACS → ⋮ → Custom repositories**.
 2. Paste `https://github.com/mmarts/umalqura-date-card`.
@@ -32,13 +40,39 @@ For manual installation, copy the complete `custom_components/umalqura_events/` 
 4. The integration loads the bundled card automatically. **Do not add a separate dashboard resource.** Reload the dashboard after activation.
 5. Edit your dashboard, select **Add card → Manual**, and paste:
 
+When you pick the card from **Add card**, it starts with: Gregorian calendar only, dual dates off, English time and date, 12-hour digital clock, dark theme. Change any of these in the card editor, or paste YAML with **Manual**:
+
 ```yaml
 type: custom:umalqura-date-card
-english_date: true
 calendars: both
+english_date: true
 clock_type: analog
 clock_face_image: /umalqura_static/clock/clock01.png
 event_delete_after: "00:00:05"
+```
+
+To change colors and sizes, add a `card_mod` style (works with or without the card-mod add-on):
+
+```yaml
+card_mod:
+  style: |
+    .title {
+      text-align: center;
+      color: red;
+      font-size: 30px;
+    }
+    .day-name {
+      color: yellow;
+      font-size: 20px;
+    }
+    .time-part {
+      color: lightblue;
+      font-size: 30px;
+    }
+    .am-pm-part {
+      color: red;
+      font-size: 18px;
+    }
 ```
 
 6. Save. For a digital clock, set `clock_type: digital` and omit `clock_face_image`.
@@ -129,21 +163,26 @@ These are fictional examples, not personal appointments. Daily rows list only th
 
 <img src="docs/appointment-list-en.png" alt="Example appointment list" width="320">
 
-## 7. Print appointments and save PDF
+## 7. Print appointments
 
-The printer icon beside the appointment list opens an in-page preview. **Print** uses the browser's print dialog; **Close** removes temporary print content.
+The printer icon beside the appointment list opens a preview of every appointment. Press **🖨** to print it, and **×** to close it.
 
-The optional PDF helper is included alongside the bundled card at:
+- **On a computer, or in Chrome or Safari on a phone:** 🖨 opens the device's own print screen. Choose your printer there, or choose **Save as PDF** to keep a file.
+- **In the Home Assistant phone app:** the app itself cannot print, so 🖨 sends the appointments to Home Assistant, and Home Assistant prints them on your printer. Nothing opens on the phone. The window shows how many pages were sent.
 
-```text
-/config/custom_components/umalqura_events/frontend/umalqura-print-pdf.js
+For printing from the phone app, Home Assistant needs to know your printer:
+
+1. **Easiest:** add your printer once in **Settings → Devices & services → Add integration → Internet Printing Protocol (IPP)**. When Home Assistant knows exactly one printer, the card uses it automatically.
+2. **Several printers:** name the one to use in `configuration.yaml`, then restart:
+
+```yaml
+umalqura_events:
+  printer: ipp://192.168.1.50/ipp/print
 ```
 
-Do not register the helper as another dashboard resource. The card detects it only inside the print dialog. Browser printing continues to work when the helper is absent; **Save as PDF** becomes available only after a valid same-origin helper is detected.
+If no printer is set up, 🖨 in the phone app says so. On Android it also offers **Open in browser**. When a page fails, the card stops and doesn't send it again, so check the printer before you try again.
 
-The Daily active-weekday line appears in the appointment list, browser printing, and PDF.
-
-Some Companion App versions do not open the system print dialog. Open the same dashboard in Chrome on Android or Safari on iPhone. A working phone printer setup, such as AirPrint or an Android print service, is still required.
+The Daily active-weekday line appears in the appointment list and on printouts.
 
 ## 8. Optional LG webOS TV reminders
 
@@ -166,10 +205,10 @@ LG and webOS are trademarks of LG Electronics. This project is not affiliated wi
 - **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `custom_components/umalqura_events/frontend/clock/` and that the selected filename matches exactly.
 - **No notification destinations:** check the include path, the exact `umalqura_appointmant` spelling, explicit user IDs, configuration validation, and the full restart.
 - **No reminder arrives:** test the underlying `notify` or `script` action directly in Developer tools. Configure phone permissions, Alexa, Telegram, SMTP, or WhatsApp independently before using their destination examples.
-- **Phone printing fails:** use Safari or Chrome instead of the Companion App. PDF requires the optional helper described above.
+- **Phone printing fails:** in the Home Assistant app, add your printer to Home Assistant as described in section 7; otherwise use Safari or Chrome.
 - **LG does not display or restore:** inspect the script trace and test your model's webOS support. Restarting Home Assistant or stopping the script during its delay can interrupt cleanup.
 
 
 ## License
 
-Copyright © 2026 Abdullah Daghestani. Licensed under [MIT](LICENSE). Third-party library notices are in [THIRD-PARTY-AR.md](THIRD-PARTY-AR.md).
+Copyright © 2026 Abdullah Daghestani. Licensed under [MIT](LICENSE).

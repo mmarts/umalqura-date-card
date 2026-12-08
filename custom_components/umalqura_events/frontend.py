@@ -2,7 +2,7 @@
 from pathlib import Path
 
 ASSET_URL = "/umalqura_static"
-VERSION = "1.1.1"
+VERSION = "1.0.0"
 READY_KEY = "umalqura_bundled_frontend"
 
 
