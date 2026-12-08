@@ -1,4 +1,4 @@
-# Umm al-Qura Date Card for Home Assistant — 1.1.0
+# Umm al-Qura Date Card for Home Assistant — 1.1.1
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
@@ -10,7 +10,9 @@ English guide | [Arabic guide](README-AR.md)
 
 ## 1. UmmAlQura Calendar
 
-Version **1.1.0** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
+Version **1.1.1** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
+
+Appointments are specific to each signed-in Home Assistant user. Every user, including an administrator, can see and edit only their own appointments.
 
 ## 2. Install with HACS
 
@@ -137,13 +139,9 @@ The optional PDF helper is included alongside the bundled card at:
 /config/custom_components/umalqura_events/frontend/umalqura-print-pdf.js
 ```
 
-Do not register the helper as another dashboard resource. The card detects it only inside the print dialog. Browser printing and IPP printing continue to work when the helper is absent; **Save as PDF** becomes available only after a valid same-origin helper is detected.
+Do not register the helper as another dashboard resource. The card detects it only inside the print dialog. Browser printing continues to work when the helper is absent; **Save as PDF** becomes available only after a valid same-origin helper is detected.
 
-IPP printing requires the separate **IPP Print** integration with authenticated JPEG submission support, such as `github.com/wleonhardt/ha-ipp-print`. Home Assistant's ordinary printer-status IPP integration is not enough. With multiple printers, select the intended printer's **Current job** sensor using `ipp_entity`.
-
-If a print job’s result is uncertain, inspect the printer queue before trying again manually.
-
-The Daily active-weekday line appears in the appointment list, browser printing, and PDF. Current appointment IPP output extracts the time and description only, so that extra recurrence line is not included there.
+The Daily active-weekday line appears in the appointment list, browser printing, and PDF.
 
 Some Companion App versions do not open the system print dialog. Open the same dashboard in Chrome on Android or Safari on iPhone. A working phone printer setup, such as AirPrint or an Android print service, is still required.
 
@@ -168,7 +166,7 @@ LG and webOS are trademarks of LG Electronics. This project is not affiliated wi
 - **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `custom_components/umalqura_events/frontend/clock/` and that the selected filename matches exactly.
 - **No notification destinations:** check the include path, the exact `umalqura_appointmant` spelling, explicit user IDs, configuration validation, and the full restart.
 - **No reminder arrives:** test the underlying `notify` or `script` action directly in Developer tools. Configure phone permissions, Alexa, Telegram, SMTP, or WhatsApp independently before using their destination examples.
-- **Phone printing fails:** use Safari or Chrome instead of the Companion App. IPP and PDF have their own requirements described above.
+- **Phone printing fails:** use Safari or Chrome instead of the Companion App. PDF requires the optional helper described above.
 - **LG does not display or restore:** inspect the script trace and test your model's webOS support. Restarting Home Assistant or stopping the script during its delay can interrupt cleanup.
 
 
