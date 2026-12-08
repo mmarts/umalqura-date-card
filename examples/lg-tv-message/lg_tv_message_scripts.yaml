@@ -39,7 +39,7 @@ lg_tv_msg_browser:
     - variables:
         # User-supplied LG entity and Home Assistant LAN address.
         tv_entity: media_player.lg_webos_tv_nano90vna
-        page_url: "http://192.168.68.240:8123/umalqura_static/tv-message.html"
+        page_url: "http://192.168.68.240:8123/local/community/umalqura-date-card/tv-message.html"
         duration: "{{ [[seconds | default(30) | int(30), 1] | max, 300] | min }}"
         was_off: "{{ states(tv_entity) in ['off', 'unknown', 'unavailable'] }}"
     # Older integrations may send literal "{date}"/"{time12_ar}": drop them and still show the message.

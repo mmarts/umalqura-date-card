@@ -1,4 +1,4 @@
-# Umm al-Qura Date Card for Home Assistant — 1.0.0
+# Umm al-Qura Date Card for Home Assistant — 1.0.1
 
 <img src="docs/two-calendars-en.png" alt="Gregorian and Umm al-Qura dates with Date Converter and Appointment details tabs" width="320">
 
@@ -10,7 +10,7 @@ English guide | [Arabic guide](README-AR.md)
 
 ## 1. UmmAlQura Calendar
 
-Version **1.0.0** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
+Version **1.0.1** includes the calendar card and private appointments in one download: analog or digital clock, Gregorian and Umm al-Qura dates, date converter, reminders, and appointment printing.
 
 Appointments are specific to each signed-in Home Assistant user. Every user, including an administrator, can see and edit only their own appointments.
 
@@ -37,7 +37,7 @@ For manual installation, copy the complete `custom_components/umalqura_events/` 
 1. Confirm the HACS download is complete.
 2. Restart Home Assistant completely (not just a dashboard refresh).
 3. Open **Settings → Devices & services → Add integration**. Search for **UmmAlQura Calendar**, select it, and confirm. This activates both the card and private appointments. If it does not appear, clear the browser cache after restarting.
-4. The integration loads the bundled card automatically. **Do not add a separate dashboard resource.** Reload the dashboard after activation.
+4. On startup the integration copies the card to `/config/www/community/umalqura-date-card/` and loads it from there automatically. **Do not add a separate dashboard resource.** Reload the dashboard after activation.
 5. Edit your dashboard, select **Add card → Manual**, and paste:
 
 When you pick the card from **Add card**, it starts with: Gregorian calendar only, dual dates off, English time and date, 12-hour digital clock, dark theme. Change any of these in the card editor, or paste YAML with **Manual**:
@@ -47,7 +47,7 @@ type: custom:umalqura-date-card
 calendars: both
 english_date: true
 clock_type: analog
-clock_face_image: /umalqura_static/clock/clock01.png
+clock_face_image: /local/community/umalqura-date-card/clock/clock01.png
 event_delete_after: "00:00:05"
 ```
 
@@ -82,7 +82,7 @@ card_mod:
 
 - Remove the old **Dashboard** HACS entry and the separate `umalqura-events` HACS entry before downloading this repository as **Integration**.
 - Keep `/config/.storage/umalqura_events`, `umalqura_appointmants.yaml`, destination IDs, and card settings. **Do not delete your appointment storage.**
-- Remove the old manual dashboard resource and change clock-image paths to `/umalqura_static/clock/clockNN.png`.
+- Remove the old manual dashboard resource and change clock-image paths to `/local/community/umalqura-date-card/clock/clockNN.png`.
 - Existing `umalqura_events:` YAML setup remains supported; do not activate a second instance.
 
 ## 4. Use the clock and calendars
@@ -189,7 +189,7 @@ The Daily active-weekday line appears in the appointment list and on printouts.
 The LG support page temporarily opens the TV browser, displays the reminder, generates three fixed beeps locally, and attempts to restore the previous source or turn off a TV that was previously off. This is not an overlay on top of a TV channel.
 
 1. Configure Home Assistant's **LG webOS TV** integration and accept pairing.
-2. Keep `tv-message.html` inside the integration’s `frontend/` folder, beside the calendar card at the path shown above.
+2. Keep `tv-message.html` in `/config/www/community/umalqura-date-card/`, beside the calendar card; the integration copies it there for you.
 3. Merge `examples/lg-tv-message/lg_tv_message_scripts.yaml` into your existing scripts. Do not duplicate a `script:` key; if you use `script: !include scripts.yaml`, merge the entries into that included file.
 4. Merge `appointment-destination.yaml` into your appointment destination file, assign explicit users, replace the example TV entity and page URL, and keep the destination ID stable.
 5. For wake support, enable `wake_on_lan:` once and set the TV's active-network MAC address in the example script/destination. Network wake support varies by TV model and connection.
@@ -201,8 +201,9 @@ LG and webOS are trademarks of LG Electronics. This project is not affiliated wi
 
 ## 9. Troubleshooting
 
-- **Card does not appear:** confirm the combined Integration is downloaded, Home Assistant was restarted and UmmAlQura Calendar was activated. Then reload the browser. The integration registers the card automatically; do not add a manual resource. Check `/umalqura_static/umalqura-date-card.js` for a 404.
-- **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `custom_components/umalqura_events/frontend/clock/` and that the selected filename matches exactly.
+- **Card does not appear:** confirm the combined Integration is downloaded, Home Assistant was restarted and UmmAlQura Calendar was activated. Then reload the browser. The integration registers the card automatically; do not add a manual resource. Check `/umalqura_card/umalqura-date-card.js` for a 404.
+- **Your own card file was kept:** if you replaced the card inside `/config/www/community/umalqura-date-card/`, the integration leaves it alone and writes a warning in the log. Delete that file and restart to get the bundled copy back.
+- **Clock face is missing:** verify `clock/clock01.png` through `clock16.png` are inside `/config/www/community/umalqura-date-card/clock/` and that the selected filename matches exactly.
 - **No notification destinations:** check the include path, the exact `umalqura_appointmant` spelling, explicit user IDs, configuration validation, and the full restart.
 - **No reminder arrives:** test the underlying `notify` or `script` action directly in Developer tools. Configure phone permissions, Alexa, Telegram, SMTP, or WhatsApp independently before using their destination examples.
 - **Phone printing fails:** in the Home Assistant app, add your printer to Home Assistant as described in section 7; otherwise use Safari or Chrome.
